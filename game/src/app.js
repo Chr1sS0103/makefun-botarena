@@ -52,6 +52,7 @@ function controlsHtml() {
     <label>Bot B<select id="botB">${botOptions(state.botB)}</select></label>
     <label>Seed<input id="seed" type="text" value="${esc(state.seed)}" size="10"></label>
     <button class="btn" id="newduel">Run duel</button>
+    <button class="btn" id="randomseed" title="Pick a random seed and run">🎲 Random seed</button>
     <span class="mut small">30 orders, played twice with seats swapped · 24 capacity each playing ·
     cost 3/unit · lowest valid bid wins · seat 1 wins ties</span>
   </div>`;
@@ -62,8 +63,16 @@ function bindControls() {
   if (!a) return;
   a.onchange = () => { state.botA = a.value; state.step = 0; render(); };
   document.getElementById('botB').onchange = (e) => { state.botB = e.target.value; state.step = 0; render(); };
-  document.getElementById('newduel').onclick = () => {
+  const runFromInput = () => {
     state.seed = document.getElementById('seed').value.trim() || '42';
+    state.step = 0; render();
+  };
+  document.getElementById('newduel').onclick = runFromInput;
+  document.getElementById('seed').onkeydown = (e) => {
+    if (e.key === 'Enter') runFromInput();
+  };
+  document.getElementById('randomseed').onclick = () => {
+    state.seed = String(Math.floor(Math.random() * 100000));
     state.step = 0; render();
   };
 }
@@ -284,5 +293,23 @@ function render() {
   else if (state.tab === 'compare') renderCompare();
   else renderDeveloper();
 }
+
+// Keyboard transport on duel screens: left/right step, space play/pause.
+// Ignored while typing in an input, select, or textarea.
+document.addEventListener('keydown', (e) => {
+  if (state.tab !== 'arena' && state.tab !== 'replay') return;
+  const tag = (e.target && e.target.tagName) || '';
+  if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+  const max = duel().rows.length - 1;
+  if (e.key === 'ArrowRight') {
+    stopPlay(); state.step = Math.min(max, state.step + 1); render();
+  } else if (e.key === 'ArrowLeft') {
+    stopPlay(); state.step = Math.max(0, state.step - 1); render();
+  } else if (e.key === ' ') {
+    e.preventDefault();
+    const playBtn = document.getElementById('play');
+    if (playBtn) playBtn.click();
+  }
+});
 
 render();
