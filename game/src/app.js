@@ -118,7 +118,7 @@ function duelStage(duelData, bigSeed) {
   <div class="reason"><b>Why:</b> ${esc(row.reason)}.</div>
   <div class="transport">
     <button class="btn" id="back">◀ step back</button>
-    <button class="btn" id="play">${state.playing ? '❚❚ pause' : '▶ play'}</button>
+    <button class="btn" id="play" title="Space: play/pause · ←/→: step">${state.playing ? '❚❚ pause' : '▶ play'}</button>
     <button class="btn" id="fwd">step forward ▶</button>
     <input type="range" id="scrub" min="0" max="${duelData.rows.length - 1}" value="${state.step}">
     <span class="mut">${state.step + 1} / ${duelData.rows.length}</span>
